@@ -894,6 +894,23 @@
 						"type": "integer",
 						"default": 4,
 						"description": "%projectManager.configuration.git.maxDepthRecursion.description%"
+					},
+					"projectManager.git.groupFolders": {
+						"type": "array",
+						"default": [],
+						"items": {
+							"type": "string"
+						},
+						"description": "%projectManager.configuration.git.groupFolders.description%"
+					},
+					"projectManager.git.foldersPosition": {
+						"type": "string",
+						"default": "bottom",
+						"enum": [
+							"top",
+							"bottom"
+						],
+						"description": "%projectManager.configuration.git.foldersPosition.description%"
 					}
 				}
 			},

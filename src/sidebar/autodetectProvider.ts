@@ -3,19 +3,20 @@
 *  Licensed under the GPLv3 License. See License.md in the project root for license information.
 *--------------------------------------------------------------------------------------------*/
 
+import * as path from "path";
 import * as vscode from "vscode";
 import { CustomProjectLocator } from "../autodetect/abstractLocator";
-import { ProjectNode } from "./nodes";
+import { FolderNode, ProjectNode } from "./nodes";
 import { Container } from "../core/container";
-import { addParentFolderToDuplicates } from "../utils/path";
+import { addParentFolderToDuplicates, PathUtils } from "../utils/path";
 import { getGitBranch } from "../utils/git";
 
-export class AutodetectProvider implements vscode.TreeDataProvider<ProjectNode> {
+export class AutodetectProvider implements vscode.TreeDataProvider<ProjectNode | FolderNode> {
 
-    public readonly onDidChangeTreeData: vscode.Event<ProjectNode | void>;
+    public readonly onDidChangeTreeData: vscode.Event<ProjectNode | FolderNode | void>;
 
     private projectSource: CustomProjectLocator;
-    private internalOnDidChangeTreeData: vscode.EventEmitter<ProjectNode | void> = new vscode.EventEmitter<ProjectNode | void>();
+    private internalOnDidChangeTreeData: vscode.EventEmitter<ProjectNode | FolderNode | void> = new vscode.EventEmitter<ProjectNode | FolderNode | void>();
 
     constructor(projectSource: CustomProjectLocator) {
         this.projectSource = projectSource;
@@ -26,11 +27,15 @@ export class AutodetectProvider implements vscode.TreeDataProvider<ProjectNode> 
         this.internalOnDidChangeTreeData.fire();
     }
 
-    public getTreeItem(element: ProjectNode): vscode.TreeItem {
+    public getTreeItem(element: ProjectNode | FolderNode): vscode.TreeItem {
         return element;
     }
 
-    public getChildren(element?: ProjectNode): Thenable<ProjectNode[]> {
+    public getChildren(element?: ProjectNode | FolderNode): Thenable<(ProjectNode | FolderNode)[]> {
+
+        if (element instanceof FolderNode) {
+            return Promise.resolve(element.children);
+        }
 
         // loop !!!
         return new Promise(resolve => {
@@ -104,9 +109,43 @@ export class AutodetectProvider implements vscode.TreeDataProvider<ProjectNode> 
                     }
                 }
 
-                resolve(lll);
+                resolve(this.groupByFolder(lll));
             }
         });
+    }
+
+    private groupByFolder(nodes: ProjectNode[]): (ProjectNode | FolderNode)[] {
+        if (this.projectSource.displayName !== "Git") {
+            return nodes;
+        }
+
+        const config = vscode.workspace.getConfiguration("projectManager");
+        const folders: FolderNode[] = [];
+        let remaining = nodes;
+
+        for (const groupFolder of config.get<string[]>("git.groupFolders", [])) {
+            const folderPath = path.resolve(PathUtils.expandHomePath(groupFolder));
+            const children: ProjectNode[] = [];
+            const others: ProjectNode[] = [];
+            for (const node of remaining) {
+                (this.isInsideFolder(node.preview.path, folderPath) ? children : others).push(node);
+            }
+
+            if (children.length > 0) {
+                folders.push(new FolderNode(path.basename(folderPath), folderPath, children));
+                remaining = others;
+            }
+        }
+
+        return config.get<string>("git.foldersPosition", "bottom") === "top"
+            ? [...folders, ...remaining]
+            : [...remaining, ...folders];
+    }
+
+    private isInsideFolder(projectPath: string, folderPath: string): boolean {
+        // path.relative is case-insensitive on Windows
+        const relative = path.relative(folderPath, projectPath);
+        return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
     }
 
     public async showTreeView(): Promise<void> {

@@ -97,6 +97,19 @@ export class ProjectNode extends TreeItem {
 
 }
 
+export class FolderNode extends TreeItem {
+
+    constructor(
+        label: string,
+        public readonly folderPath: string,
+        public readonly children: ProjectNode[]
+    ) {
+        super(`${label} (${children.length})`, TreeItemCollapsibleState.Expanded);
+        // no icon on purpose: VS Code indents every sibling when a collapsible item has one
+        this.id = `folder:${folderPath}`;
+        this.tooltip = folderPath;
+    }
+}
 
 export class TagNode extends TreeItem {
 

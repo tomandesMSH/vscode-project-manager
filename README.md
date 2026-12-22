@@ -276,6 +276,20 @@ If you intend to _share_ projects between  **Stable** and **Insider** installati
 ```
 > Define how deeps it should search for projects
 
+* Group the Git projects found inside specific folders under a collapsible folder in the Side Bar
+
+```json
+    "projectManager.git.groupFolders": [
+        "c:\\Projects\\Clients"
+    ]
+```
+
+* Choose if these folders are displayed at the `top` or at the `bottom` of the Git list (`bottom` by default)
+
+```json
+    "projectManager.git.foldersPosition": "bottom"
+```
+
 * Exclude the base folders themselves from the auto-detected projects list (`false` by default)
 
 ```json

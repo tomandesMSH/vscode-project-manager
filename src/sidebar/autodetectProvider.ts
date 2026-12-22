@@ -120,6 +120,7 @@ export class AutodetectProvider implements vscode.TreeDataProvider<ProjectNode |
         }
 
         const config = vscode.workspace.getConfiguration("projectManager");
+        const position = config.get<string>("git.foldersPosition", "bottom");
         const folders: FolderNode[] = [];
         let remaining = nodes;
 
@@ -132,14 +133,23 @@ export class AutodetectProvider implements vscode.TreeDataProvider<ProjectNode |
             }
 
             if (children.length > 0) {
-                folders.push(new FolderNode(path.basename(folderPath), folderPath, children));
+                folders.push(new FolderNode(path.basename(folderPath), folderPath, children, position === "alphabetical"));
                 remaining = others;
             }
         }
 
-        return config.get<string>("git.foldersPosition", "bottom") === "top"
-            ? [...folders, ...remaining]
-            : [...remaining, ...folders];
+        switch (position) {
+            case "top":
+                return [...folders, ...remaining];
+            case "alphabetical": {
+                const nameOf = (node: ProjectNode | FolderNode) =>
+                    (node instanceof FolderNode ? node.name : node.label).toLowerCase();
+                return [...folders, ...remaining].sort((a, b) =>
+                    nameOf(a) < nameOf(b) ? -1 : nameOf(a) > nameOf(b) ? 1 : 0);
+            }
+            default:
+                return [...remaining, ...folders];
+        }
     }
 
     private isInsideFolder(projectPath: string, folderPath: string): boolean {

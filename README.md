@@ -284,7 +284,7 @@ If you intend to _share_ projects between  **Stable** and **Insider** installati
     ]
 ```
 
-* Choose if these folders are displayed at the `top` or at the `bottom` of the Git list (`bottom` by default)
+* Choose if these folders are displayed at the `top` or at the `bottom` of the Git list, or sorted among the projects with their names in bold (`alphabetical`). `bottom` by default
 
 ```json
     "projectManager.git.foldersPosition": "bottom"

@@ -908,7 +908,13 @@
 						"default": "bottom",
 						"enum": [
 							"top",
-							"bottom"
+							"bottom",
+							"alphabetical"
+						],
+						"enumDescriptions": [
+							"%projectManager.configuration.git.foldersPosition.enumDescriptions.top%",
+							"%projectManager.configuration.git.foldersPosition.enumDescriptions.bottom%",
+							"%projectManager.configuration.git.foldersPosition.enumDescriptions.alphabetical%"
 						],
 						"description": "%projectManager.configuration.git.foldersPosition.description%"
 					}

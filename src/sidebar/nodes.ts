@@ -97,14 +97,28 @@ export class ProjectNode extends TreeItem {
 
 }
 
+// Tree items can't set a font weight, so use the Unicode "sans-serif bold" letters and digits
+function toBold(text: string): string {
+    return text.normalize("NFD").replace(/[A-Za-z0-9]/g, char => {
+        const code = char.charCodeAt(0);
+        if (code >= 97) {
+            return String.fromCodePoint(0x1D5EE + code - 97);
+        }
+        return String.fromCodePoint(code >= 65 ? 0x1D5D4 + code - 65 : 0x1D7EC + code - 48);
+    });
+}
+
 export class FolderNode extends TreeItem {
 
     constructor(
-        label: string,
+        public readonly name: string,
         public readonly folderPath: string,
-        public readonly children: ProjectNode[]
+        public readonly children: ProjectNode[],
+        bold: boolean
     ) {
-        super(`${label} (${children.length})`, TreeItemCollapsibleState.Expanded);
+        const label = `${name} (${children.length})`;
+        super(bold ? toBold(label) : label, TreeItemCollapsibleState.Expanded);
+        this.accessibilityInformation = { label };
         // no icon on purpose: VS Code indents every sibling when a collapsible item has one
         this.id = `folder:${folderPath}`;
         this.tooltip = folderPath;
